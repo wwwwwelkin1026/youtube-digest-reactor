@@ -1,0 +1,37 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon?
+
+# Windows
+Thumbs.db
+Desktop.ini
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*~
+
+# Node (only if a build or test harness is ever added)
+node_modules/
+npm-debug.log*
+package-lock.json
+
+# Chrome extension packaging output — *.pem is the signing private key.
+# Never commit it: anyone holding it can publish updates as this extension.
+*.crx
+*.pem
+*.zip
+
+# Local AI-agent instructions, kept out of the shared history
+CLAUDE.md
+
+# Local secrets and scratch files
+.env
+.env.*
+*.local
+*.log
+*.bak
+*.orig

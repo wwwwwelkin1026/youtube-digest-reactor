@@ -1,0 +1,47 @@
+{
+  "manifest_version": 3,
+  "name": "youtube-digest-reactor",
+  "version": "1.8.0",
+  "minimum_chrome_version": "116",
+  "description": "Learn from YouTube with transcripts, bilingual subtitles, shadowing practice, review, and AI study guidance.",
+  "permissions": ["sidePanel", "storage", "tabs", "scripting", "webRequest"],
+  "host_permissions": [
+    "https://www.youtube.com/*",
+    "https://ark.cn-beijing.volces.com/*"
+  ],
+  "optional_host_permissions": [
+    "https://*/*",
+    "http://localhost/*",
+    "http://127.0.0.1/*"
+  ],
+  "action": {
+    "default_title": "Open youtube-digest-reactor",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://www.youtube.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}

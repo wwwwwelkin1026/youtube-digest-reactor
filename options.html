@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>youtube-digest-reactor Settings</title>
+    <link rel="stylesheet" href="options.css" />
+  </head>
+  <body>
+    <main class="settings-shell">
+      <header>
+        <div class="settings-heading-row">
+          <div class="eyebrow">youtube-digest-reactor</div>
+          <div
+            class="language-switch"
+            role="group"
+            aria-label="Interface language"
+            data-i18n-aria-label="languageGroupLabel"
+          >
+            <button
+              class="language-option"
+              type="button"
+              data-language="en"
+              aria-pressed="true"
+            >
+              English
+            </button>
+            <button
+              class="language-option"
+              type="button"
+              data-language="zh-CN"
+              aria-pressed="false"
+            >
+              中文
+            </button>
+          </div>
+        </div>
+        <h1 data-i18n="heading">Configure optional AI features</h1>
+        <p class="lede" data-i18n="lede">
+          Native subtitles are read directly from the current YouTube page.
+          Your API key stays in this Chrome profile and is used only when you
+          request an AI feature.
+        </p>
+      </header>
+
+      <form id="settingsForm">
+        <section class="card">
+          <h2 data-i18n="aiProvider">AI provider</h2>
+
+          <label for="aiProvider" data-i18n="providerLabel">Provider</label>
+          <!-- Options are rendered from YTD_SETTINGS.PROVIDERS so the catalogue
+               lives in one place. -->
+          <select id="aiProvider" name="aiProvider"></select>
+          <p class="help" data-i18n="providerHelp">
+            Pick a preset to fill in its endpoint and model, or choose Custom
+            for any OpenAI-compatible service. Both fields stay editable.
+          </p>
+
+          <label for="aiBaseUrl" data-i18n="baseUrlLabel">Base URL</label>
+          <input
+            id="aiBaseUrl"
+            name="aiBaseUrl"
+            type="url"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="https://api.example.com/v1"
+          />
+          <p class="help" data-i18n="baseUrlHelp">
+            The API root, without /chat/completions. Must use https, except for
+            localhost.
+          </p>
+
+          <label for="aiModel" data-i18n="modelLabel">Model</label>
+          <input
+            id="aiModel"
+            name="aiModel"
+            type="text"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="model-id"
+          />
+          <p class="help" data-i18n="modelHelp">
+            Edit this freely to use a newer model from the same provider.
+          </p>
+
+          <label for="aiApiKey" data-i18n="apiKeyLabel">API key</label>
+          <input
+            id="aiApiKey"
+            name="aiApiKey"
+            type="password"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="Paste your API key"
+          />
+          <p class="help">
+            <span data-i18n="apiKeyHelp"
+              >The key is stored only in this Chrome profile and is sent only to
+              the endpoint above.</span
+            >
+            <a
+              id="providerKeyLink"
+              href="https://console.volcengine.com/ark/region:ark+cn-beijing/apikey"
+              target="_blank"
+              rel="noreferrer"
+              data-i18n="providerKeyLink"
+              >Get an API key</a
+            ><span data-i18n="helpSuffix">.</span>
+          </p>
+          <div class="privacy-note" data-i18n="privacyNote">
+            When you use AI features, the provider you configure above receives
+            the video transcript and relevant video context. Transcript reading,
+            search, copying, exporting, and exact selected-text notes work
+            without a key.
+          </div>
+        </section>
+
+        <div class="form-actions">
+          <button class="primary" type="submit" data-i18n="saveSettings">
+            Save settings
+          </button>
+          <button id="testConnectionBtn" type="button" data-i18n="testConnection">
+            Test connection
+          </button>
+          <span id="saveStatus" role="status" aria-live="polite"></span>
+          <span id="testStatus" role="status" aria-live="polite"></span>
+        </div>
+      </form>
+
+
+      <section class="card wordbook-card">
+        <h2 data-i18n="wordBook">Word book</h2>
+        <p class="help" data-i18n="wordBookHelp">
+          Words, chunks, and lines you save in the Practice tab are collected
+          here across every video, together with the sentence they came from.
+        </p>
+        <div class="wordbook-toolbar">
+          <input
+            id="wordBookSearch"
+            type="search"
+            autocomplete="off"
+            placeholder="Filter by text, meaning, or video"
+            data-i18n-placeholder="wordBookFilter"
+            aria-label="Filter the word book"
+            data-i18n-aria-label="wordBookFilterLabel"
+          />
+          <select
+            id="wordBookKind"
+            aria-label="Filter by type"
+            data-i18n-aria-label="wordBookKindLabel"
+          >
+            <option value="all" data-i18n="wordBookKindAll">All types</option>
+            <option value="word" data-i18n="wordBookKindWord">Words</option>
+            <option value="chunk" data-i18n="wordBookKindChunk">Chunks</option>
+            <option value="quote" data-i18n="wordBookKindQuote">Key lines</option>
+            <option value="line" data-i18n="wordBookKindLine">Practice lines</option>
+          </select>
+        </div>
+        <p class="help" id="wordBookCount" role="status" aria-live="polite"></p>
+        <div id="wordBookList" class="wordbook-list"></div>
+        <div class="data-actions">
+          <button id="exportWordBookCsvBtn" type="button" data-i18n="exportCsv">
+            Export CSV
+          </button>
+          <button
+            id="exportWordBookAnkiBtn"
+            type="button"
+            data-i18n="exportAnki"
+          >
+            Export for Anki
+          </button>
+          <button
+            id="clearWordBookBtn"
+            class="danger"
+            type="button"
+            data-i18n="clearWordBook"
+          >
+            Clear word book
+          </button>
+        </div>
+        <span id="wordBookStatus" role="status" aria-live="polite"></span>
+      </section>
+
+      <section class="card data-card">
+        <h2 data-i18n="localData">Local data</h2>
+        <p class="help" data-i18n="localDataHelp">
+          Digests, translations, and notes are stored only in this Chrome
+          profile. You can remove them at any time.
+        </p>
+        <p class="help" id="recordingUsage" role="status" aria-live="polite"></p>
+        <div class="data-actions">
+          <button id="clearCacheBtn" type="button" data-i18n="clearCache">
+            Clear cached digests
+          </button>
+          <button
+            id="clearRecordingsBtn"
+            type="button"
+            data-i18n="clearRecordings"
+          >
+            Delete shadowing recordings
+          </button>
+          <button id="clearNotesBtn" type="button" data-i18n="deleteNotes">
+            Delete all notes
+          </button>
+          <button
+            id="resetBtn"
+            class="danger"
+            type="button"
+            data-i18n="resetData"
+          >
+            Reset extension data
+          </button>
+        </div>
+        <span id="dataStatus" role="status" aria-live="polite"></span>
+      </section>
+
+      <footer data-i18n-html="footer">
+        Read <a href="PRIVACY.md" target="_blank">PRIVACY.md</a> in the
+        repository for the complete data-flow description.
+      </footer>
+    </main>
+
+    <script src="settings.js"></script>
+    <script src="vocabulary.js"></script>
+    <script src="options.js"></script>
+  </body>
+</html>

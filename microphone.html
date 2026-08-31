@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Microphone Access - youtube-digest-reactor</title>
+    <link rel="stylesheet" href="microphone.css" />
+  </head>
+  <body>
+    <main class="permission-card">
+      <div class="permission-mark" aria-hidden="true"></div>
+      <h1>Allow microphone access</h1>
+      <p>
+        Chrome cannot show its microphone prompt inside an extension side
+        panel. Allow it once in this window, then Practice can record normally.
+      </p>
+      <p class="privacy-copy">
+        youtube-digest-reactor stores recording files locally in this Chrome profile.
+      </p>
+      <p class="privacy-copy">
+        On macOS, Google Chrome must also be enabled under System Settings,
+        Privacy &amp; Security, Microphone.
+      </p>
+      <button class="primary" id="allowMicrophoneBtn" type="button">
+        Allow microphone
+      </button>
+      <button class="secondary" id="openMicrophoneSettingsBtn" type="button" hidden>
+        Open Chrome microphone settings
+      </button>
+      <p class="status" id="microphonePermissionStatus" aria-live="polite"></p>
+    </main>
+    <script src="microphone.js"></script>
+  </body>
+</html>

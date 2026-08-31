@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>youtube-digest-reactor</title>
+    <link rel="stylesheet" href="sidepanel.css" />
+  </head>
+  <body>
+    <!-- HEADER -->
+    <!-- Note: the panel's own "youtube-digest-reactor" title is shown by Chrome's side-panel
+         title bar, so we don't repeat a logo here. -->
+    <div class="header">
+      <div class="header-top">
+        <!-- Video info -->
+        <div class="video-info" id="videoInfo" style="display: none">
+          <div class="video-title" id="videoTitle"></div>
+          <div class="video-channel" id="videoChannel"></div>
+        </div>
+        <div class="header-actions">
+          <div class="header-actions-row">
+          <div
+            class="ui-language-control"
+            id="uiLanguageControl"
+            role="group"
+            aria-label="Interface language"
+            data-i18n-aria-label="interfaceLanguage"
+          >
+            <button
+              class="ui-language-btn"
+              type="button"
+              data-ui-language="en"
+              aria-pressed="true"
+            >EN</button>
+            <button
+              class="ui-language-btn"
+              type="button"
+              data-ui-language="zh-CN"
+              aria-pressed="false"
+            >中</button>
+          </div>
+          <button
+            class="settings-btn"
+            id="settingsBtn"
+            type="button"
+            title="Open youtube-digest-reactor settings"
+            data-i18n-title="settingsTitle"
+            aria-label="Open youtube-digest-reactor settings"
+            data-i18n-aria-label="settingsTitle"
+            data-i18n="settingsButton"
+          >
+            Settings
+          </button>
+          </div>
+          <div
+            class="transcript-mode-control global-language-control"
+            id="transcriptModeControl"
+            role="group"
+            aria-label="Content language"
+            data-i18n-aria-label="contentLanguage"
+            style="display: none"
+          >
+            <button
+              class="transcript-mode-btn active"
+              type="button"
+              data-transcript-mode="original"
+              aria-pressed="true"
+              data-i18n="modeOriginal"
+            >Original</button>
+            <button
+              class="transcript-mode-btn"
+              type="button"
+              data-transcript-mode="zh"
+              aria-pressed="false"
+            >中文</button>
+            <button
+              class="transcript-mode-btn"
+              type="button"
+              data-transcript-mode="bilingual"
+              aria-pressed="false"
+            >双语</button>
+            <span
+              class="translation-spinner"
+              id="langSpinner"
+              aria-label="Translating"
+              data-i18n-aria-label="translating"
+            ></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab navigation -->
+      <div class="tabs" id="tabsNav" style="display: none">
+        <button class="tab active" data-tab="transcript" data-i18n="tabTranscript">Transcript</button>
+        <button class="tab" data-tab="overview" data-i18n="tabOverview">Overview</button>
+        <button class="tab" data-tab="notes" data-i18n="tabNotes">Notes</button>
+        <button class="tab" data-tab="practice" data-i18n="tabPractice">Practice</button>
+      </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="content" id="contentArea">
+      <!-- WELCOME STATE -->
+      <div id="welcomeState" class="welcome-container">
+        <div class="welcome-icon" aria-hidden="true"></div>
+        <div class="welcome-title" data-i18n="welcomeTitle">Ready to Digest</div>
+        <div class="welcome-desc" data-i18n="welcomeDesc">
+          Navigate to a YouTube video and click the extension icon to get an
+          AI-powered digest.
+        </div>
+      </div>
+
+      <!-- LOADING STATE -->
+      <div id="loadingState" style="display: none">
+        <div class="loading-container">
+          <div class="loading-bar"></div>
+          <div class="loading-text" id="loadingText" data-i18n="loadingTranscript">Fetching transcript</div>
+          <div class="loading-subtext" id="loadingSubtext" data-i18n="loadingTranscriptSub">
+            Extracting captions from video...
+          </div>
+        </div>
+      </div>
+
+      <!-- ERROR STATE -->
+      <div id="errorState" style="display: none">
+        <div class="error-container">
+          <div class="error-icon" aria-hidden="true">!</div>
+          <div class="error-title" id="errorTitle">Error</div>
+          <div class="error-message" id="errorMessage">
+            Something went wrong.
+          </div>
+          <button class="error-btn" id="errorBtn" data-i18n="tryAgain">Try Again</button>
+        </div>
+      </div>
+
+      <!-- RESULTS -->
+      <div id="resultsState" style="display: none">
+        <!-- TAB: Transcript (default - no LLM required) -->
+        <div class="tab-panel active" data-panel="transcript">
+          <div class="section">
+            <div class="section-header transcript-section-header">
+              <div class="section-title" data-i18n="fullTranscript">Full Transcript</div>
+              <div class="transcript-actions">
+                <button class="enhance-btn" id="copyTranscriptBtn" data-i18n="copy">Copy</button>
+                <button class="enhance-btn" id="exportTranscriptBtn" data-i18n="export">
+                  Export
+                </button>
+              </div>
+            </div>
+            <!-- Search stays inside the Transcript tab and never changes playback. -->
+            <div class="transcript-search" role="search">
+              <svg
+                class="transcript-search-icon"
+                viewBox="0 0 20 20"
+                aria-hidden="true"
+              >
+                <circle cx="8.5" cy="8.5" r="5.5"></circle>
+                <path d="m12.5 12.5 4 4"></path>
+              </svg>
+              <input
+                class="transcript-search-input"
+                id="transcriptSearchInput"
+                type="search"
+                placeholder="Search words or phrases"
+                data-i18n-placeholder="searchPlaceholder"
+                aria-label="Search transcript"
+                data-i18n-aria-label="searchLabel"
+                aria-controls="transcriptList"
+                autocomplete="off"
+                spellcheck="false"
+              />
+              <button
+                class="transcript-search-clear"
+                id="transcriptSearchClearBtn"
+                type="button"
+                aria-label="Clear transcript search"
+                data-i18n-aria-label="searchClear"
+                title="Clear search"
+                data-i18n-title="searchClearTitle"
+                hidden
+              >
+                &times;
+              </button>
+              <output
+                class="transcript-search-count"
+                id="transcriptSearchCount"
+                aria-live="polite"
+              ></output>
+              <div
+                class="transcript-search-nav"
+                role="group"
+                aria-label="Search results"
+              >
+                <button
+                  id="transcriptSearchPrevBtn"
+                  type="button"
+                  aria-label="Previous transcript match"
+                  data-i18n-aria-label="searchPrevious"
+                  title="Previous match (Shift + Enter)"
+                  data-i18n-title="searchPreviousTitle"
+                  disabled
+                >
+                  &#8593;
+                </button>
+                <button
+                  id="transcriptSearchNextBtn"
+                  type="button"
+                  aria-label="Next transcript match"
+                  data-i18n-aria-label="searchNext"
+                  title="Next match (Enter)"
+                  data-i18n-title="searchNextTitle"
+                  disabled
+                >
+                  &#8595;
+                </button>
+              </div>
+            </div>
+            <div id="transcriptList"></div>
+          </div>
+        </div>
+
+        <!-- TAB: Overview (chapters + key quotes) - requires LLM -->
+        <div class="tab-panel" data-panel="overview">
+          <!-- Chapters -->
+          <div class="section">
+            <div class="section-title" data-i18n="chapters">Chapters</div>
+            <ul class="chapter-list" id="chapterList">
+              <li
+                class="chapter-item"
+                style="
+                  color: var(--text-muted);
+                  cursor: default;
+                  border-color: var(--border);
+                "
+              >
+                <span data-i18n="chaptersPlaceholder">Chapters will appear here</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Key Quotes -->
+          <div class="section">
+            <div class="section-title" data-i18n="keyQuotes">Key Quotes</div>
+            <div id="quotesList">
+              <div
+                class="quote-item"
+                style="
+                  color: var(--text-muted);
+                  border-left-color: var(--border);
+                  cursor: default;
+                "
+              >
+                <div class="quote-text" style="font-style: normal" data-i18n="quotesPlaceholder">
+                  Quotes will be extracted when you view this tab...
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB: Notes -->
+        <div class="tab-panel" data-panel="notes">
+          <div class="section">
+            <div class="section-header">
+              <div class="section-title" data-i18n="savedNotes">Saved Notes</div>
+              <div class="notes-filter">
+                <button
+                  class="enhance-btn active"
+                  id="notesFilterThis"
+                  aria-pressed="true"
+                  data-i18n="notesThisVideo"
+                >
+                  This Video
+                </button>
+                <button
+                  class="enhance-btn"
+                  id="notesFilterAll"
+                  aria-pressed="false"
+                  data-i18n="notesAll"
+                >
+                  All Notes
+                </button>
+              </div>
+            </div>
+            <p class="notes-intro" id="notesIntro" data-i18n="notesIntro">
+              Move your mouse over the video and click Note to save a
+              timestamped note, or press the "n" key while the video is focused.
+            </p>
+            <div id="notesList"></div>
+          </div>
+        </div>
+
+        <!-- TAB: Practice — listen, shadow, compare, and review -->
+        <div class="tab-panel" data-panel="practice">
+          <div class="practice-shell">
+            <div class="practice-empty" id="practiceEmpty">
+              <div class="practice-empty-icon" aria-hidden="true"></div>
+              <h2 data-i18n="practiceEmptyTitle">Choose a line to practise</h2>
+              <p data-i18n="practiceEmptyDesc">Open Transcript and use the Practice button beside any line.</p>
+              <button class="practice-primary" id="practicePickCurrentBtn" type="button" data-i18n="useCurrentSubtitle">Use current subtitle</button>
+            </div>
+
+            <div id="practiceWorkspace" hidden>
+              <section class="practice-card practice-target-card">
+                <div class="practice-eyebrow" data-i18n="practiceLine">Practice line</div>
+                <p class="practice-target" id="practiceTargetText"></p>
+                <p class="practice-translation" id="practiceTargetTranslation"></p>
+                <div class="practice-line-navigation" role="group" aria-label="Choose a practice line" data-i18n-aria-label="choosePracticeLine">
+                  <button class="practice-secondary" id="practicePreviousLine" type="button" data-i18n="previousLine">Previous line</button>
+                  <span id="practiceLinePosition" aria-live="polite"></span>
+                  <button class="practice-secondary" id="practiceNextLine" type="button" data-i18n="nextLine">Next line</button>
+                </div>
+                <div class="practice-controls">
+                  <button class="practice-primary" id="practicePlayOriginal" type="button" data-i18n="playOriginal">Play original</button>
+                  <button class="practice-secondary" id="practiceLoopToggle" type="button" aria-pressed="false" data-i18n="repeatOff">Repeat line: Off</button>
+                  <button class="practice-secondary" id="practiceImmersiveToggle" type="button" aria-pressed="false" title="Show learning subtitles over the YouTube video" data-i18n-title="showSubtitlesTitle">Show learning subtitles</button>
+                  <label class="practice-speed"><span data-i18n="speed">Speed</span>
+                    <select id="practiceSpeedSelect">
+                      <option value="0.5">0.5×</option>
+                      <option value="0.75">0.75×</option>
+                      <option value="1" selected>1×</option>
+                      <option value="1.25">1.25×</option>
+                      <option value="1.5">1.5×</option>
+                    </select>
+                  </label>
+                </div>
+                <p class="practice-control-hint" id="practiceImmersiveHint" data-i18n="subtitlesOffHint">Show the selected Original, 中文, or 双语 learning subtitles directly over the YouTube video.</p>
+              </section>
+
+              <section class="practice-card">
+                <div class="practice-card-header"><h3 data-i18n="shadowAndCompare">Shadow and compare</h3><span id="practiceAttemptBadge">0 attempts</span></div>
+                <div class="practice-record-controls">
+                  <button class="practice-record" id="practiceRecordBtn" type="button" data-i18n="record">Record</button>
+                  <button class="practice-secondary" id="practicePlayRecording" type="button" disabled data-i18n="playRecording">Play recording</button>
+                  <button class="practice-secondary" id="practiceRetryBtn" type="button" disabled data-i18n="recordAgain">Record again</button>
+                </div>
+                <label class="practice-recognition-optin">
+                  <input id="practiceSpeechRecognitionOptIn" type="checkbox" />
+                  <span data-i18n="speechOptIn">Use Chrome speech recognition for an optional word-match score. Chrome may use an online speech service.</span>
+                </label>
+                <p class="practice-status" id="practiceStatus" aria-live="polite" data-i18n="recordingsStayLocal">Recording files stay in this browser.</p>
+                <button class="practice-secondary practice-microphone-help" id="practiceMicrophoneHelp" type="button" hidden data-i18n="grantMicrophone">Grant microphone access</button>
+                <div class="practice-feedback" id="practiceFeedback" hidden></div>
+                <button class="practice-primary practice-review-btn" id="practiceAddReview" type="button" data-i18n="addToReview">Add to review</button>
+              </section>
+
+              <section class="practice-card">
+                <div class="practice-card-header"><h3 data-i18n="learningPoints">Learning points</h3><button class="practice-secondary" id="practiceAnalyzeBtn" type="button" data-i18n="analyze">Analyze</button></div>
+                <p class="practice-muted" id="practiceAnalysisStatus" data-i18n="analysisIntro">AI can identify useful words, natural chunks, and memorable lines.</p>
+                <div id="practiceInsights"></div>
+              </section>
+
+              <section class="practice-card">
+                <div class="practice-card-header"><h3 data-i18n="review">Review</h3><div class="practice-card-actions"><button class="practice-secondary" id="practiceWordBookBtn" type="button" title="Open the word book saved across all videos" data-i18n-title="wordBookTitle" data-i18n="wordBook">Word book</button><button class="practice-secondary" id="practiceExportMdBtn" type="button" data-i18n="exportMarkdown">Export .md</button></div></div>
+                <div class="practice-stats" id="practiceStats"></div>
+                <div class="practice-recommendation" id="practiceRecommendation"></div>
+                <div id="practiceReviewList"></div>
+              </section>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Auto-scroll follow button — appears when user scrolls away from playback position -->
+    <button
+      class="follow-playback-btn"
+      id="followPlaybackBtn"
+      style="display: none"
+    >
+      <span data-i18n="followPlayback">Follow playback</span>
+    </button>
+
+    <script src="settings.js"></script>
+    <script src="i18n.js"></script>
+    <script src="vocabulary.js"></script>
+    <script src="sidepanel.js"></script>
+    <script src="practice.js"></script>
+  </body>
+</html>
